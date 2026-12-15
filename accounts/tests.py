@@ -158,3 +158,88 @@ class AuthenticationTests(TestCase):
             "_auth_user_id",
             client.session,
         )
+
+from django.contrib.auth.models import Group
+
+
+class RoleAccessTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        cls.admin = User.objects.create_user(
+            username="testadmin"
+        )
+
+        cls.student = User.objects.create_user(
+            username="rolestudent"
+        )
+
+        cls.librarian = User.objects.create_user(
+            username="testlibrarian"
+        )
+
+        cls.unassigned = User.objects.create_user(
+            username="norole"
+        )
+
+        cls.admin.groups.add(
+            Group.objects.get(name="Administrator")
+        )
+
+        cls.student.groups.add(
+            Group.objects.get(name="Student")
+        )
+
+        cls.librarian.groups.add(
+            Group.objects.get(name="Librarian")
+        )
+
+    def test_administrator_access(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse("accounts:admin_tools")
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_student_access_denied(self):
+        self.client.force_login(self.student)
+
+        response = self.client.get(
+            reverse("accounts:admin_tools")
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_librarian_access_denied(self):
+        self.client.force_login(self.librarian)
+
+        response = self.client.get(
+            reverse("accounts:admin_tools")
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_unassigned_user_access_denied(self):
+        self.client.force_login(self.unassigned)
+
+        response = self.client.get(
+            reverse("accounts:admin_tools")
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_anonymous_access_redirected(self):
+        response = self.client.get(
+            reverse("accounts:admin_tools")
+        )
+
+        expected_url = (
+            reverse("accounts:login")
+            + "?next="
+            + reverse("accounts:admin_tools")
+        )
+
+        self.assertRedirects(response, expected_url)

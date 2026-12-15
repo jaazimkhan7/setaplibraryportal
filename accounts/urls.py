@@ -21,4 +21,10 @@ urlpatterns = [
     ),
 
     path("home/", views.home, name="home"),
+
+    path(
+    "admin-tools/",
+    views.admin_tools,
+    name="admin_tools",
+),
 ]
