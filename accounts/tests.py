@@ -622,6 +622,66 @@ class AccountManagementTests(TestCase):
 
         self.assertTrue(self.student.is_active)
 
+        # ACC-12
+    def test_create_account_page(self):
+
+        response = self.client.get(
+            reverse("accounts:create_account")
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            "Create Account",
+        )
+
+        form = response.context["form"]
+
+        self.assertFalse(form.is_bound)
+
+        self.assertIn("username", form.fields)
+        self.assertIn("password1", form.fields)
+        self.assertIn("role", form.fields)
+
+    # ACC-13
+    def test_edit_account_page(self):
+
+        for user, role in [
+            (self.student, "Student"),
+            (self.librarian, "Librarian"),
+        ]:
+
+            with self.subTest(role=role):
+
+                response = self.client.get(
+                    reverse(
+                        "accounts:edit_account",
+                        args=[user.id],
+                    )
+                )
+
+                self.assertEqual(
+                    response.status_code, 200
+                )
+
+                self.assertContains(
+                    response,
+                    "Edit Account",
+                )
+
+                form = response.context["form"]
+
+                self.assertEqual(
+                    form.instance.pk,
+                    user.pk,
+                )
+
+                self.assertEqual(
+                    form.initial["role"],
+                    role,
+                )
+
 
 class LibraryPolicyTests(TestCase):
 
