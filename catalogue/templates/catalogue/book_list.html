@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Library Catalogue</title>
+</head>
+<body>
+    <h1>Library Catalogue</h1>
+
+    <form method="get">
+        <input type="text" name="q"
+               placeholder="Search by title, author or ISBN"
+               value="{{ query }}">
+
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}"
+                    {% if selected_category == cat %}selected{% endif %}>
+                    {{ cat }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Search</button>
+    </form>
+
+    <hr>
+
+    <h2>Available Books</h2>
+
+    {% for book in books %}
+        <div>
+            <h3>{{ book.title }}</h3>
+            <p>Author: {{ book.author }}</p>
+            <p>ISBN: {{ book.isbn }}</p>
+            <p>Category: {{ book.category }}</p>
+            <p>Publisher: {{ book.publisher }}</p>
+            <p>Publication year: {{ book.publication_year }}</p>
+            <p>{{ book.description }}</p>
+
+            {% if book.cover_image %}
+                <img src="{{ book.cover_image }}"
+                     alt="{{ book.title }} cover"
+                     width="120">
+            {% endif %}
+
+            {% if book.ebook_file %}
+                <p>
+                    <a href="{{ book.ebook_file.url }}" target="_blank">
+                        Read / Download E-book PDF
+                    </a>
+                </p>
+            {% endif %}
+
+            <h4>Physical Copies</h4>
+
+            {% for copy in book.copies.all %}
+                <p>
+                    Accession: {{ copy.accession_number }} |
+                    {% if copy.is_available %}
+                        Available
+                    {% else %}
+                        Checked out / Unavailable
+                    {% endif %}
+                    | Location: {{ copy.location }}
+                </p>
+            {% empty %}
+                <p>No physical copies registered.</p>
+            {% endfor %}
+        </div>
+        <hr>
+    {% empty %}
+        <p>No books found.</p>
+    {% endfor %}
+</body>
+</html>
