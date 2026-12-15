@@ -45,4 +45,11 @@ path(
     views.edit_account,
     name="edit_account",
 ),
+
+path(
+    "policies/",
+    views.policy_settings,
+    name="policy_settings",
+),
+
 ]

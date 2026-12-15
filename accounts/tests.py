@@ -1,3 +1,6 @@
+from decimal import Decimal
+from django.db import IntegrityError, transaction
+from .models import LibraryPolicy, get_policy
 from django.test import TestCase, Client
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -618,3 +621,373 @@ class AccountManagementTests(TestCase):
         self.student.refresh_from_db()
 
         self.assertTrue(self.student.is_active)
+
+
+class LibraryPolicyTests(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+
+        cls.admin = User.objects.create_user(
+            username="policyadmin"
+        )
+
+        cls.student = User.objects.create_user(
+            username="policystudent"
+        )
+
+        cls.librarian = User.objects.create_user(
+            username="policylibrarian"
+        )
+
+        cls.admin.groups.add(
+            Group.objects.get(name="Administrator")
+        )
+
+        cls.student.groups.add(
+            Group.objects.get(name="Student")
+        )
+
+        cls.librarian.groups.add(
+            Group.objects.get(name="Librarian")
+        )
+
+    def setUp(self):
+
+        self.client.force_login(self.admin)
+
+        self.policy = get_policy()
+
+        self.url = reverse(
+            "accounts:policy_settings"
+        )
+
+    # POL-01
+    def test_default_policy(self):
+
+        self.assertEqual(
+            self.policy.borrowing_days, 14
+        )
+
+        self.assertEqual(
+            self.policy.daily_fine_rate,
+            Decimal("1.00"),
+        )
+
+        self.assertEqual(
+            get_policy().pk,
+            self.policy.pk,
+        )
+
+        self.assertEqual(
+            LibraryPolicy.objects.count(), 1
+        )
+
+        self.assertEqual(
+            str(self.policy),
+            "Library Policy",
+        )
+
+    # POL-02
+    def test_administrator_policy_access(self):
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code, 200
+        )
+
+        self.assertContains(
+            response, "Library Settings"
+        )
+
+    # POL-03
+    def test_valid_borrowing_days(self):
+
+        for days in [1, 2, 14, 364, 365]:
+
+            with self.subTest(days=days):
+
+                response = self.client.post(
+                    self.url,
+                    {
+                        "borrowing_days": days,
+                        "daily_fine_rate": "1.00",
+                    },
+                )
+
+                self.assertRedirects(
+                    response, self.url
+                )
+
+                self.policy.refresh_from_db()
+
+                self.assertEqual(
+                    self.policy.borrowing_days,
+                    days,
+                )
+
+    # POL-04
+    def test_invalid_borrowing_days(self):
+
+        for days in [-1, 0, 366, "abc", "", "1.5"]:
+
+            with self.subTest(days=days):
+
+                response = self.client.post(
+                    self.url,
+                    {
+                        "borrowing_days": days,
+                        "daily_fine_rate": "2.00",
+                    },
+                )
+
+                self.assertEqual(
+                    response.status_code, 200
+                )
+
+                self.assertIn(
+                    "borrowing_days",
+                    response.context["form"].errors,
+                )
+
+                self.policy.refresh_from_db()
+
+                self.assertEqual(
+                    self.policy.borrowing_days, 14
+                )
+
+                self.assertEqual(
+                    self.policy.daily_fine_rate,
+                    Decimal("1.00"),
+                )
+
+    # POL-05
+    def test_valid_fine_rates(self):
+
+        rates = [
+            "0.00",
+            "0.01",
+            "1.00",
+            "999.99",
+            "1000.00",
+        ]
+
+        for rate in rates:
+
+            with self.subTest(rate=rate):
+
+                response = self.client.post(
+                    self.url,
+                    {
+                        "borrowing_days": 14,
+                        "daily_fine_rate": rate,
+                    },
+                )
+
+                self.assertRedirects(
+                    response, self.url
+                )
+
+                self.policy.refresh_from_db()
+
+                self.assertEqual(
+                    self.policy.daily_fine_rate,
+                    Decimal(rate),
+                )
+
+    # POL-06
+    def test_invalid_fine_rates(self):
+
+        rates = [
+            "-0.01",
+            "1000.01",
+            "1.001",
+            "abc",
+            "",
+        ]
+
+        for rate in rates:
+
+            with self.subTest(rate=rate):
+
+                response = self.client.post(
+                    self.url,
+                    {
+                        "borrowing_days": 21,
+                        "daily_fine_rate": rate,
+                    },
+                )
+
+                self.assertEqual(
+                    response.status_code, 200
+                )
+
+                self.assertIn(
+                    "daily_fine_rate",
+                    response.context["form"].errors,
+                )
+
+                self.policy.refresh_from_db()
+
+                self.assertEqual(
+                    self.policy.daily_fine_rate,
+                    Decimal("1.00"),
+                )
+
+                self.assertEqual(
+                    self.policy.borrowing_days, 14
+                )
+
+    # POL-07
+    def test_unauthorised_policy_access(self):
+
+        for user in [self.student, self.librarian]:
+
+            with self.subTest(user=user.username):
+
+                self.client.force_login(user)
+
+                self.assertEqual(
+                    self.client.get(
+                        self.url
+                    ).status_code,
+                    403,
+                )
+
+                response = self.client.post(
+                    self.url,
+                    {
+                        "borrowing_days": 30,
+                        "daily_fine_rate": "5.00",
+                    },
+                )
+
+                self.assertEqual(
+                    response.status_code, 403
+                )
+
+        self.policy.refresh_from_db()
+
+        self.assertEqual(
+            self.policy.borrowing_days, 14
+        )
+
+        self.assertEqual(
+            self.policy.daily_fine_rate,
+            Decimal("1.00"),
+        )
+
+    # POL-08
+    def test_unauthenticated_policy_access(self):
+
+        self.client.logout()
+
+        expected_url = (
+            reverse("accounts:login")
+            + "?next="
+            + self.url
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertRedirects(
+            response, expected_url
+        )
+
+        response = self.client.post(
+            self.url,
+            {
+                "borrowing_days": 30,
+                "daily_fine_rate": "5.00",
+            },
+        )
+
+        self.assertRedirects(
+            response, expected_url
+        )
+
+        self.policy.refresh_from_db()
+
+        self.assertEqual(
+            self.policy.borrowing_days, 14
+        )
+
+    # POL-09
+    def test_database_constraints(self):
+
+        invalid_values = [
+            {"borrowing_days": 0},
+            {"borrowing_days": 366},
+            {"daily_fine_rate": Decimal("-0.01")},
+            {"daily_fine_rate": Decimal("1000.01")},
+        ]
+
+        for values in invalid_values:
+
+            with self.subTest(values=values):
+
+                with self.assertRaises(
+                    IntegrityError
+                ):
+
+                    with transaction.atomic():
+
+                        LibraryPolicy.objects.filter(
+                            pk=self.policy.pk
+                        ).update(**values)
+
+        self.policy.refresh_from_db()
+
+        self.assertEqual(
+            self.policy.borrowing_days, 14
+        )
+
+        self.assertEqual(
+            self.policy.daily_fine_rate,
+            Decimal("1.00"),
+        )
+
+    # POL-10
+    def test_single_policy_constraint(self):
+
+        with self.assertRaises(IntegrityError):
+
+            with transaction.atomic():
+
+                LibraryPolicy.objects.create(
+                    pk=2,
+                    borrowing_days=30,
+                    daily_fine_rate=Decimal("2.00"),
+                )
+
+        self.assertEqual(
+            LibraryPolicy.objects.count(), 1
+        )
+
+    # POL-11
+    def test_policy_csrf_protection(self):
+
+        client = Client(
+            enforce_csrf_checks=True
+        )
+
+        client.force_login(self.admin)
+
+        response = client.post(
+            self.url,
+            {
+                "borrowing_days": 30,
+                "daily_fine_rate": "5.00",
+            },
+        )
+
+        self.assertEqual(
+            response.status_code, 403
+        )
+
+        self.policy.refresh_from_db()
+
+        self.assertEqual(
+            self.policy.borrowing_days, 14
+        )

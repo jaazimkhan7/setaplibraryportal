@@ -1,3 +1,5 @@
+from .models import get_policy
+from .forms import LibraryPolicyForm
 from django.shortcuts import (
     render,
     redirect,
@@ -154,4 +156,37 @@ def edit_account(request, user_id):
             "form": form,
             "title": "Edit Account",
         },
+    )
+
+
+@roles_required(ADMINISTRATOR)
+def policy_settings(request):
+
+    policy = get_policy()
+
+    if request.method == "POST":
+
+        form = LibraryPolicyForm(
+            request.POST,
+            instance=policy,
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            return redirect(
+                "accounts:policy_settings"
+            )
+
+    else:
+
+        form = LibraryPolicyForm(
+            instance=policy
+        )
+
+    return render(
+        request,
+        "accounts/policy_settings.html",
+        {"form": form},
     )

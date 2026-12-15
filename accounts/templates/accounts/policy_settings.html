@@ -1,0 +1,27 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Library Settings</h1>
+
+<p>Configure borrowing periods and overdue fines.</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Save Settings
+    </button>
+
+</form>
+
+<p>
+    <a href="{% url 'accounts:admin_tools' %}">
+        Back to Administration
+    </a>
+</p>
+
+{% endblock %}

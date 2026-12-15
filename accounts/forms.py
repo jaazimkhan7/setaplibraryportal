@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
-
+from .models import LibraryPolicy
 from .permissions import STUDENT, LIBRARIAN
 
 
@@ -48,3 +48,19 @@ class EditAccountForm(forms.ModelForm):
             "role",
             "is_active",
         ]
+
+
+class LibraryPolicyForm(forms.ModelForm):
+
+    class Meta:
+        model = LibraryPolicy
+
+        fields = [
+            "borrowing_days",
+            "daily_fine_rate",
+        ]
+
+        labels = {
+            "borrowing_days": "Borrowing Period (Days)",
+            "daily_fine_rate": "Daily Overdue Fine",
+        }
