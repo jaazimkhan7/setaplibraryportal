@@ -1,0 +1,75 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>IVY Library Portal</title>
+
+    <link rel="stylesheet"
+          href="{% static 'accounts/styles.css' %}">
+</head>
+
+<body class="{% if user.is_authenticated %}signed-in{% else %}guest{% endif %}">
+
+    <header class="site-header">
+
+        <div class="header-inner">
+
+            <a class="brand"
+               href="{% url 'accounts:home' %}">
+
+                <img src="{% static 'accounts/ivy-logo.png' %}"
+                    alt="IVY Academic Network">
+
+                <span class="brand-label">
+                    Library Portal
+                </span>
+
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <div class="header-actions">
+
+                    <a href="{% url 'accounts:home' %}">
+                        Home
+                    </a>
+
+                    <span class="username">
+                        {{ user.username }}
+                    </span>
+
+                    <form method="post"
+                          action="{% url 'accounts:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="button-secondary">
+                            Logout
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </header>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+</body>
+
+</html>

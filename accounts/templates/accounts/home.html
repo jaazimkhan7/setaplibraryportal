@@ -1,0 +1,18 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Welcome, {{ user.username }}</h1>
+
+<p>You have successfully logged in.</p>
+
+{% if is_admin %}
+
+    <a class="button"
+       href="{% url 'accounts:admin_tools' %}">
+        Administration
+    </a>
+
+{% endif %}
+
+{% endblock %}

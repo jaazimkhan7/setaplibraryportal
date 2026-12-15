@@ -1,0 +1,35 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Administration</h1>
+
+<p>Manage library accounts and settings.</p>
+
+<div class="tool-grid">
+
+    <a class="tool-card"
+       href="{% url 'accounts:user_list' %}">
+
+        <h2>Manage Users</h2>
+
+        <p>Create, edit and deactivate accounts.</p>
+
+    </a>
+
+    <a class="tool-card"
+       href="{% url 'accounts:policy_settings' %}">
+
+        <h2>Library Settings</h2>
+
+        <p>Configure borrowing periods and fines.</p>
+
+    </a>
+
+</div>
+
+<a href="{% url 'accounts:home' %}">
+    Return to Homepage
+</a>
+
+{% endblock %}
