@@ -6,22 +6,30 @@
 
 <p>Manage library accounts and settings.</p>
 
-<p>
-    <a href="{% url 'accounts:user_list' %}">
-        Manage Users
-    </a>
-</p>
+<div class="tool-grid">
 
-<p>
-    <a href="{% url 'accounts:policy_settings' %}">
-        Library Settings
-    </a>
-</p>
+    <a class="tool-card"
+       href="{% url 'accounts:user_list' %}">
 
-<p>
-    <a href="{% url 'accounts:home' %}">
-        Return to Homepage
+        <h2>Manage Users</h2>
+
+        <p>Create, edit and deactivate accounts.</p>
+
     </a>
-</p>
+
+    <a class="tool-card"
+       href="{% url 'accounts:policy_settings' %}">
+
+        <h2>Library Settings</h2>
+
+        <p>Configure borrowing periods and fines.</p>
+
+    </a>
+
+</div>
+
+<a href="{% url 'accounts:home' %}">
+    Return to Homepage
+</a>
 
 {% endblock %}

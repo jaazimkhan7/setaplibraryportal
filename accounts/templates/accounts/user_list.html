@@ -4,49 +4,78 @@
 
 <h1>Manage Users</h1>
 
-<p>
-    <a href="{% url 'accounts:create_account' %}">
-        Create New Account
-    </a>
-</p>
+<a class="button"
+   href="{% url 'accounts:create_account' %}">
+    + Create New Account
+</a>
 
-{% for account in users %}
+<div class="table-wrapper">
 
-    <hr>
+    <table>
 
-    <h3>{{ account.username }}</h3>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
 
-    <p>Name: {{ account.get_full_name }}</p>
+        <tbody>
 
-    <p>Email: {{ account.email }}</p>
+            {% for account in users %}
 
-    <p>
-        Role:
-        {% for group in account.groups.all %}
-            {{ group.name }}
-        {% endfor %}
-    </p>
+            <tr>
+                <td>{{ account.username }}</td>
 
-    <p>
-        Status:
-        {% if account.is_active %}
-            Active
-        {% else %}
-            Inactive
-        {% endif %}
-    </p>
+                <td>{{ account.get_full_name }}</td>
 
-    <a href="{% url 'accounts:edit_account' account.id %}">
-        Edit Account
-    </a>
+                <td>{{ account.email }}</td>
 
-{% empty %}
+                <td>
+                    {% for group in account.groups.all %}
+                        {{ group.name }}
+                    {% endfor %}
+                </td>
 
-    <p>No user accounts found.</p>
+                <td>
+                    {% if account.is_active %}
+                        <span class="status active">
+                            Active
+                        </span>
+                    {% else %}
+                        <span class="status inactive">
+                            Inactive
+                        </span>
+                    {% endif %}
+                </td>
 
-{% endfor %}
+                <td>
+                    <a href="{% url 'accounts:edit_account' account.id %}">
+                        Edit
+                    </a>
+                </td>
 
-<hr>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="6">
+                    No user accounts found.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
 
 <a href="{% url 'accounts:admin_tools' %}">
     Back to Administration

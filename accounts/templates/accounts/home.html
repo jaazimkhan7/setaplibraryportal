@@ -7,19 +7,12 @@
 <p>You have successfully logged in.</p>
 
 {% if is_admin %}
-    <p>
-        <a href="{% url 'accounts:admin_tools' %}">
-            Administration
-        </a>
-    </p>
+
+    <a class="button"
+       href="{% url 'accounts:admin_tools' %}">
+        Administration
+    </a>
+
 {% endif %}
-
-<form method="post" action="{% url 'accounts:logout' %}">
-
-    {% csrf_token %}
-
-    <button type="submit">Logout</button>
-
-</form>
 
 {% endblock %}

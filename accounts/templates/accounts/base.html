@@ -1,65 +1,75 @@
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>University Library Portal</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            color: #172e4d;
-        }
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-        header {
-            background: #172e4d;
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
+    <title>IVY Library Portal</title>
 
-        main {
-            max-width: 450px;
-            margin: 60px auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-        }
-
-        input:not([type="hidden"]) {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 12px;
-            margin-top: 6px;
-            border: 1px solid #cccccc;
-            border-radius: 5px;
-        }
-
-        button {
-            background: #2457a6;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .errorlist {
-            color: #b42318;
-        }
-    </style>
+    <link rel="stylesheet"
+          href="{% static 'accounts/styles.css' %}">
 </head>
 
-<body>
-    <header>
-        University Library Portal
+<body class="{% if user.is_authenticated %}signed-in{% else %}guest{% endif %}">
+
+    <header class="site-header">
+
+        <div class="header-inner">
+
+            <a class="brand"
+               href="{% url 'accounts:home' %}">
+
+                <img src="{% static 'accounts/ivy-logo.png' %}"
+                    alt="IVY Academic Network">
+
+                <span class="brand-label">
+                    Library Portal
+                </span>
+
+            </a>
+
+            {% if user.is_authenticated %}
+
+                <div class="header-actions">
+
+                    <a href="{% url 'accounts:home' %}">
+                        Home
+                    </a>
+
+                    <span class="username">
+                        {{ user.username }}
+                    </span>
+
+                    <form method="post"
+                          action="{% url 'accounts:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="button-secondary">
+                            Logout
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
     </header>
 
     <main>
         {% block content %}
         {% endblock %}
     </main>
+
 </body>
+
 </html>
