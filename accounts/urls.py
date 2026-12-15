@@ -27,4 +27,22 @@ urlpatterns = [
     views.admin_tools,
     name="admin_tools",
 ),
+
+path(
+    "users/",
+    views.user_list,
+    name="user_list",
+),
+
+path(
+    "users/create/",
+    views.create_account,
+    name="create_account",
+),
+
+path(
+    "users/<int:user_id>/edit/",
+    views.edit_account,
+    name="edit_account",
+),
 ]

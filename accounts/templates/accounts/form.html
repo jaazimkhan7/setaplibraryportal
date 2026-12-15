@@ -1,0 +1,25 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>{{ title }}</h1>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">
+        Save Account
+    </button>
+
+</form>
+
+<p>
+    <a href="{% url 'accounts:user_list' %}">
+        Back to Manage Users
+    </a>
+</p>
+
+{% endblock %}
