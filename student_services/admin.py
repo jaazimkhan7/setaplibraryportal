@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import BorrowingRequest, Favourite
 
-# Register your models here.
+
+admin.site.register(BorrowingRequest)
+admin.site.register(Favourite)

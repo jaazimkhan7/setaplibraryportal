@@ -1,4 +1,3 @@
-
 from django.urls import path
 from . import views
 
@@ -13,4 +12,12 @@ urlpatterns = [
         views.process_request,
         name="process_request"
     ),
+    path("favourites/", views.my_favourites, name="my_favourites"),
+    path(
+        "favourites/<int:book_id>/toggle/",
+        views.toggle_favourite,
+        name="toggle_favourite"
+    ),
+    path("active-loans/", views.my_active_loans, name="my_active_loans"),
+    path("borrowing-history/", views.my_borrowing_history, name="my_borrowing_history"),
 ]

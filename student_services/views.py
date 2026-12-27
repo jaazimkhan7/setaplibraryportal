@@ -6,8 +6,9 @@ from django.utils import timezone
 
 from accounts.permissions import roles_required, STUDENT, LIBRARIAN
 from catalogue.models import Book
-from .models import BorrowingRequest
+from .models import BorrowingRequest, Favourite, Loan
 from .forms import BorrowingRequestForm
+from django.views.decorators.http import require_POST
 
 
 @login_required
@@ -82,3 +83,63 @@ def process_request(request, request_id):
         messages.success(request, "Request processed successfully.")
 
     return redirect("student_services:manage_requests")
+
+@login_required
+@roles_required(STUDENT)
+def my_favourites(request):
+    favourites = Favourite.objects.filter(
+        student=request.user
+    ).select_related("book").order_by("-added_at")
+
+    return render(request, "student_services/my_favourites.html", {
+        "favourites": favourites
+    })
+
+
+@login_required
+@roles_required(STUDENT)
+@require_POST
+def toggle_favourite(request, book_id):
+    book = get_object_or_404(Book, id=book_id)
+
+    favourite = Favourite.objects.filter(
+        student=request.user,
+        book=book
+    ).first()
+
+    if favourite:
+        favourite.delete()
+        messages.success(request, "Book removed from favourites.")
+    else:
+        Favourite.objects.create(
+            student=request.user,
+            book=book
+        )
+        messages.success(request, "Book added to favourites.")
+
+    return redirect("catalogue:book_list")
+
+@login_required
+@roles_required(STUDENT)
+def my_active_loans(request):
+    loans = Loan.objects.filter(
+        student=request.user,
+        returned_at__isnull=True
+    ).select_related("book").order_by("-issued_at")
+
+    return render(request, "student_services/my_active_loans.html", {
+        "loans": loans
+    })
+
+
+@login_required
+@roles_required(STUDENT)
+def my_borrowing_history(request):
+    loans = Loan.objects.filter(
+        student=request.user,
+        returned_at__isnull=False
+    ).select_related("book").order_by("-returned_at")
+
+    return render(request, "student_services/my_borrowing_history.html", {
+        "loans": loans
+    })

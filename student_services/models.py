@@ -44,3 +44,57 @@ class BorrowingRequest(models.Model):
 
     def __str__(self):
         return f"{self.student.username} - {self.book.title} ({self.status})"
+
+class Favourite(models.Model):
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favourites"
+    )
+
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.CASCADE,
+        related_name="favourited_by"
+    )
+
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("student", "book")
+
+    def __str__(self):
+        return f"{self.student.username} - {self.book.title}"
+
+class Loan(models.Model):
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="loans"
+    )
+
+    book = models.ForeignKey(
+        Book,
+        on_delete=models.PROTECT,
+        related_name="loans"
+    )
+
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    due_date = models.DateField()
+
+    returned_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    fine_amount = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        default=0
+    )
+
+    def __str__(self):
+      return f"{self.student.username} - {self.book.title}"

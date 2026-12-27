@@ -1,0 +1,30 @@
+
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>My Borrowing History</h1>
+<p>View the books you have previously borrowed and returned.</p>
+
+{% for loan in loans %}
+    <div class="tool-card">
+        <h2>{{ loan.book.title }}</h2>
+
+        <p><strong>Author:</strong> {{ loan.book.author }}</p>
+        <p><strong>ISBN:</strong> {{ loan.book.isbn }}</p>
+        <p><strong>Issue Date:</strong> {{ loan.issued_at|date:"d M Y" }}</p>
+        <p><strong>Due Date:</strong> {{ loan.due_date|date:"d M Y" }}</p>
+        <p><strong>Return Date:</strong> {{ loan.returned_at|date:"d M Y" }}</p>
+        <p><strong>Fine Amount:</strong> {{ loan.fine_amount }}</p>
+    </div>
+{% empty %}
+    <p>You haven't returned any books yet.</p>
+{% endfor %}
+
+<p>
+    <a href="{% url 'student_services:my_active_loans' %}" class="button">
+        View Active Loans
+    </a>
+</p>
+
+{% endblock %}
