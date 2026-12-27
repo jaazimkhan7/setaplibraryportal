@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Borrowing Requests</title>
+</head>
+<body>
+
+    <h1>Manage Student Borrowing Requests</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if requests %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Student</th>
+                <th>Book</th>
+                <th>Request Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for item in requests %}
+                <tr>
+                    <td>{{ item.student.username }}</td>
+                    <td>{{ item.book.title }}</td>
+                    <td>{{ item.requested_at|date:"d M Y" }}</td>
+                    <td>{{ item.status }}</td>
+
+                    <td>
+                        {% if item.status == "Pending" %}
+                            <form method="POST" action="{% url 'student_services:process_request' item.id %}">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="approve">
+                                    Approve
+                                </button>
+
+                                <button type="submit" name="action" value="reject">
+                                    Reject
+                                </button>
+                            </form>
+                        {% else %}
+                            Processed
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </table>
+
+    {% else %}
+        <p>No borrowing requests have been submitted yet.</p>
+    {% endif %}
+
+</body>
+</html>

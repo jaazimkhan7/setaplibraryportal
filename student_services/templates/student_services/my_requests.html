@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Borrowing Requests</title>
+</head>
+<body>
+
+    <h1>My Borrowing Requests</h1>
+
+    {% if requests %}
+        <table border="1" cellpadding="10">
+            <tr>
+                <th>Book</th>
+                <th>Request Date</th>
+                <th>Status</th>
+            </tr>
+
+            {% for item in requests %}
+                <tr>
+                    <td>{{ item.book.title }}</td>
+                    <td>{{ item.requested_at|date:"d M Y" }}</td>
+                    <td>{{ item.status }}</td>
+                </tr>
+            {% endfor %}
+        </table>
+
+    {% else %}
+        <p>You have not submitted any borrowing requests yet.</p>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'student_services:submit_request' %}">
+            Submit Another Request
+        </a>
+    </p>
+
+</body>
+</html>
