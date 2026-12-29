@@ -45,7 +45,6 @@ def my_requests(request):
     })
 
 
-
 @login_required
 @roles_required(LIBRARIAN)
 def manage_requests(request):
@@ -70,7 +69,6 @@ def manage_requests(request):
         "requests": requests,
         "active_loans": active_loans
     })
-
 
 
 @login_required
@@ -102,6 +100,7 @@ def process_request(request, request_id):
         messages.success(request, "Request processed successfully.")
 
     return redirect("student_services:manage_requests")
+
 
 @login_required
 @roles_required(STUDENT)
@@ -138,6 +137,7 @@ def toggle_favourite(request, book_id):
 
     return redirect("catalogue:book_list")
 
+
 @login_required
 @roles_required(STUDENT)
 def my_active_loans(request):
@@ -163,6 +163,7 @@ def my_borrowing_history(request):
         "loans": loans
     })
 
+
 @login_required
 @roles_required(LIBRARIAN)
 @require_POST
@@ -172,12 +173,22 @@ def issue_book(request, request_id):
     )
 
     copy_id = request.POST.get("copy_id")
+
     if Loan.objects.filter(borrowing_request=borrowing_request).exists():
         messages.error(request, "This request has already been issued.")
         return redirect("student_services:manage_requests")
 
     if not copy_id:
         messages.error(request, "Please select a book copy.")
+        return redirect("student_services:manage_requests")
+
+    # Check that the selected copy belongs to this book and is available.
+    if not BookCopy.objects.filter(
+        id=copy_id,
+        book=borrowing_request.book,
+        is_available=True
+    ).exists():
+        messages.error(request, "This book copy is unavailable.")
         return redirect("student_services:manage_requests")
 
     with transaction.atomic():
@@ -206,7 +217,6 @@ def issue_book(request, request_id):
 
     messages.success(request, "Book issued successfully.")
     return redirect("student_services:manage_requests")
-
 
 
 @login_required
@@ -238,3 +248,4 @@ def return_book(request, loan_id):
 
     messages.success(request, "Book returned successfully.")
     return redirect("student_services:manage_requests")
+

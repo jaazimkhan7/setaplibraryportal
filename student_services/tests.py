@@ -261,6 +261,103 @@ class StudentServicesTests(TestCase):
         self.assertEqual(loan.copy, book_copy)
         self.assertFalse(book_copy.is_available)
 
+    def test_issue_book_calculates_correct_due_date(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-005"
+        )
+
+        policy = get_policy()
+        expected_due_date = timezone.localdate() + timedelta(
+            days=policy.borrowing_days
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        loan = Loan.objects.get(
+            borrowing_request=borrowing_request
+        )
+
+        self.assertEqual(loan.due_date, expected_due_date)
+
+    def test_same_request_cannot_be_issued_twice(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-003"
+        )
+
+        self.client.force_login(self.librarian)
+
+        url = reverse(
+            "student_services:issue_book",
+            args=[borrowing_request.id]
+        )
+
+        # First issue
+        self.client.post(url, {"copy_id": book_copy.id})
+
+        # Try to issue the same request again
+        self.client.post(url, {"copy_id": book_copy.id})
+
+        self.assertEqual(
+            Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).count(),
+            1
+        )
+
+    def test_unavailable_copy_cannot_be_issued(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-004",
+            is_available=False
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(
+            Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).exists()
+        )
+
     def test_librarian_can_return_book(self):
         book_copy = BookCopy.objects.create(
             book=self.book,
@@ -336,3 +433,4 @@ class StudentServicesTests(TestCase):
         loan.refresh_from_db()
 
         self.assertEqual(loan.fine_amount, Decimal("12.50"))
+
