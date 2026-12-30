@@ -1,0 +1,136 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Library Dashboard</h1>
+
+<div class="tool-grid">
+
+    <div class="tool-card">
+
+        <h2>Book Catalogue</h2>
+
+        <p>Total Books: {{ total_books }}</p>
+        <p>Total Physical Copies: {{ total_copies }}</p>
+        <p>Available Copies: {{ available_copies }}</p>
+        <p>Unavailable Copies: {{ unavailable_copies }}</p>
+
+    </div>
+
+    <div class="tool-card">
+
+        <h2>Circulation</h2>
+
+        <p>Active Loans: {{ active_loans }}</p>
+        <p>Overdue Loans: {{ overdue_loans }}</p>
+
+    </div>
+
+    <div class="tool-card">
+
+        <h2>Monthly Activity</h2>
+
+        <p>Books Issued: {{ issued_this_month }}</p>
+        <p>Books Returned: {{ returned_this_month }}</p>
+
+        <a href="{% url 'library_management:monthly_report' %}">
+            View Monthly Report
+        </a>
+
+    </div>
+
+    <div class="tool-card">
+
+        <h2>Users and Requests</h2>
+
+        <p>Registered Students: {{ total_students }}</p>
+        <p>Pending Borrowing Requests: {{ pending_requests }}</p>
+        <p>Pending Purchase Requisitions: {{ pending_requisitions }}</p>
+
+        <a href="{% url 'library_management:manage_requisitions' %}">
+            Manage Requisitions
+        </a>
+
+    </div>
+
+</div>
+
+<h2>Recently Issued Books</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Book Title</th>
+            <th>Student</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for loan in recent_loans %}
+
+        <tr>
+            <td>{{ loan.book.title }}</td>
+            <td>{{ loan.student.username }}</td>
+            <td>{{ loan.issued_at|date:"d M Y" }}</td>
+            <td>{{ loan.due_date|date:"d M Y" }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="4">No circulation records available.</td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<h2>Recent Purchase Requisitions</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Book Title</th>
+            <th>Requested By</th>
+            <th>Department</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for requisition in recent_requisitions %}
+
+        <tr>
+            <td>{{ requisition.title }}</td>
+            <td>{{ requisition.requested_by.username }}</td>
+            <td>{{ requisition.department }}</td>
+            <td>{{ requisition.status }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="4">No purchase requisitions available.</td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<p>
+    <a href="{% url 'accounts:admin_tools' %}">
+        Return to Administration
+    </a>
+</p>
+
+{% endblock %}

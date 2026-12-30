@@ -15,4 +15,23 @@
 
 {% endif %}
 
+{% if is_librarian %}
+
+    <a class="button"
+       href="{% url 'library_management:my_requisitions' %}">
+        Purchase Requisitions
+    </a>
+
+    <a class="button"
+       href="{% url 'library_management:monthly_report' %}">
+        Monthly Circulation Report
+    </a>
+
+    <a class="button"
+       href="{% url 'library_management:department_report' %}">
+        Department-wise Report
+    </a>
+
+{% endif %}
+
 {% endblock %}

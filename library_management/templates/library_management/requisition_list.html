@@ -1,0 +1,68 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>My Purchase Requisitions</h1>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="status active">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<p>
+    <a class="button"
+       href="{% url 'library_management:create_requisition' %}">
+        New Requisition
+    </a>
+</p>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>Department</th>
+            <th>Quantity</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for requisition in requisitions %}
+
+        <tr>
+            <td>{{ requisition.title }}</td>
+            <td>{{ requisition.author }}</td>
+            <td>{{ requisition.department }}</td>
+            <td>{{ requisition.quantity }}</td>
+            <td>{{ requisition.requested_at|date:"d M Y" }}</td>
+            <td>{{ requisition.status }}</td>
+            <td>{{ requisition.remarks|default:"-" }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="7">
+                No purchase requisitions found.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<p>
+    <a href="{% url 'accounts:home' %}">
+        Return to Homepage
+    </a>
+</p>
+
+{% endblock %}
