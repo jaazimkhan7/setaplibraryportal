@@ -20,4 +20,16 @@ urlpatterns = [
     ),
     path("active-loans/", views.my_active_loans, name="my_active_loans"),
     path("borrowing-history/", views.my_borrowing_history, name="my_borrowing_history"),
+    path(
+        "manage-requests/<int:request_id>/issue/",
+        views.issue_book,
+        name="issue_book"
+    ),
+
+    path(
+    "loans/<int:loan_id>/return/",
+    views.return_book,
+    name="return_book"
+),
+
 ]

@@ -1,7 +1,7 @@
 
 from django.db import models
 from django.conf import settings
-from catalogue.models import Book
+from catalogue.models import Book, BookCopy
 
 
 class BorrowingRequest(models.Model):
@@ -67,7 +67,16 @@ class Favourite(models.Model):
     def __str__(self):
         return f"{self.student.username} - {self.book.title}"
 
+
 class Loan(models.Model):
+
+    borrowing_request = models.OneToOneField(
+        BorrowingRequest,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="loan"
+    )
 
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -78,6 +87,14 @@ class Loan(models.Model):
     book = models.ForeignKey(
         Book,
         on_delete=models.PROTECT,
+        related_name="loans"
+    )
+
+    copy = models.ForeignKey(
+        BookCopy,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="loans"
     )
 
@@ -97,4 +114,4 @@ class Loan(models.Model):
     )
 
     def __str__(self):
-      return f"{self.student.username} - {self.book.title}"
+        return f"{self.student.username} - {self.book.title}"

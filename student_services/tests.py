@@ -2,8 +2,12 @@
 from django.test import TestCase
 from django.contrib.auth.models import User, Group
 from django.urls import reverse
+from django.utils import timezone
+from datetime import timedelta
+from decimal import Decimal
 
-from catalogue.models import Book
+from accounts.models import get_policy
+from catalogue.models import Book, BookCopy
 from .models import BorrowingRequest, Loan, Favourite
 
 
@@ -160,7 +164,6 @@ class StudentServicesTests(TestCase):
 
     def test_student_can_view_borrowing_history(self):
         from datetime import date
-        from django.utils import timezone
 
         Loan.objects.create(
             student=self.student,
@@ -220,3 +223,214 @@ class StudentServicesTests(TestCase):
                 book=self.book
             ).exists()
         )
+
+    # CIRCULATION TESTS
+
+    def test_librarian_can_issue_book(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-001"
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        loan = Loan.objects.get(
+            borrowing_request=borrowing_request
+        )
+
+        book_copy.refresh_from_db()
+
+        self.assertEqual(loan.student, self.student)
+        self.assertEqual(loan.book, self.book)
+        self.assertEqual(loan.copy, book_copy)
+        self.assertFalse(book_copy.is_available)
+
+    def test_issue_book_calculates_correct_due_date(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-005"
+        )
+
+        policy = get_policy()
+        expected_due_date = timezone.localdate() + timedelta(
+            days=policy.borrowing_days
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        loan = Loan.objects.get(
+            borrowing_request=borrowing_request
+        )
+
+        self.assertEqual(loan.due_date, expected_due_date)
+
+    def test_same_request_cannot_be_issued_twice(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-003"
+        )
+
+        self.client.force_login(self.librarian)
+
+        url = reverse(
+            "student_services:issue_book",
+            args=[borrowing_request.id]
+        )
+
+        # First issue
+        self.client.post(url, {"copy_id": book_copy.id})
+
+        # Try to issue the same request again
+        self.client.post(url, {"copy_id": book_copy.id})
+
+        self.assertEqual(
+            Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).count(),
+            1
+        )
+
+    def test_unavailable_copy_cannot_be_issued(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-004",
+            is_available=False
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(
+            Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).exists()
+        )
+
+    def test_librarian_can_return_book(self):
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="TEST-002",
+            is_available=False
+        )
+
+        loan = Loan.objects.create(
+            student=self.student,
+            book=self.book,
+            copy=book_copy,
+            due_date=timezone.localdate()
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:return_book",
+                args=[loan.id]
+            )
+        )
+
+        self.assertEqual(response.status_code, 302)
+
+        loan.refresh_from_db()
+        book_copy.refresh_from_db()
+
+        self.assertIsNotNone(loan.returned_at)
+        self.assertEqual(loan.fine_amount, Decimal("0.00"))
+        self.assertTrue(book_copy.is_available)
+
+    def test_returning_book_on_time_has_no_fine(self):
+        loan = Loan.objects.create(
+            student=self.student,
+            book=self.book,
+            due_date=timezone.localdate()
+        )
+
+        self.client.force_login(self.librarian)
+
+        self.client.post(
+            reverse(
+                "student_services:return_book",
+                args=[loan.id]
+            )
+        )
+
+        loan.refresh_from_db()
+
+        self.assertEqual(loan.fine_amount, Decimal("0.00"))
+
+    def test_returning_overdue_book_calculates_fine(self):
+        policy = get_policy()
+        policy.daily_fine_rate = Decimal("2.50")
+        policy.save()
+
+        loan = Loan.objects.create(
+            student=self.student,
+            book=self.book,
+            due_date=timezone.localdate() - timedelta(days=5)
+        )
+
+        self.client.force_login(self.librarian)
+
+        self.client.post(
+            reverse(
+                "student_services:return_book",
+                args=[loan.id]
+            )
+        )
+
+        loan.refresh_from_db()
+
+        self.assertEqual(loan.fine_amount, Decimal("12.50"))
+
