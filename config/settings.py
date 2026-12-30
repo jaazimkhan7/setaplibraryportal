@@ -26,7 +26,7 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
+DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
@@ -43,7 +43,9 @@ INSTALLED_APPS = [
     
     'accounts.apps.AccountsConfig',
     'catalogue',
+    'student_services',
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

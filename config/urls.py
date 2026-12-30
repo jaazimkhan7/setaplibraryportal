@@ -23,4 +23,6 @@ urlpatterns = [
     path("", homepage, name="homepage"),
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
+    path("student-services/", include("student_services.urls")),
+    path("catalogue/", include("catalogue.urls")),
 ]

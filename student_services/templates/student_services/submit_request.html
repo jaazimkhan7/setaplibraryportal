@@ -1,0 +1,30 @@
+
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Library Borrowing Request</h1>
+
+<p>Select the book you want to borrow.</p>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="status active">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Submit Request</button>
+</form>
+
+<p>
+    <a href="{% url 'student_services:my_requests' %}">
+        View My Requests
+    </a>
+</p>
+
+{% endblock %}

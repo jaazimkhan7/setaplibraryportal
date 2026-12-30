@@ -1,0 +1,29 @@
+
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>My Active Loans</h1>
+<p>View the books you currently have borrowed from the IVY Library.</p>
+
+{% for loan in loans %}
+    <div class="tool-card">
+        <h2>{{ loan.book.title }}</h2>
+
+        <p><strong>Author:</strong> {{ loan.book.author }}</p>
+        <p><strong>ISBN:</strong> {{ loan.book.isbn }}</p>
+        <p><strong>Issue Date:</strong> {{ loan.issued_at|date:"d M Y" }}</p>
+        <p><strong>Due Date:</strong> {{ loan.due_date|date:"d M Y" }}</p>
+        <p><strong>Outstanding Fine:</strong> {{ loan.fine_amount }}</p>
+    </div>
+{% empty %}
+    <p>You currently have no active loans.</p>
+{% endfor %}
+
+<p>
+    <a href="{% url 'student_services:my_borrowing_history' %}" class="button">
+        View Borrowing History
+    </a>
+</p>
+
+{% endblock %}
