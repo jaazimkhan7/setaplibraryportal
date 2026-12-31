@@ -1,3 +1,5 @@
+
+
 """
 Django settings for config project.
 
@@ -44,6 +46,7 @@ INSTALLED_APPS = [
     'accounts.apps.AccountsConfig',
     'catalogue',
     'student_services',
+    "library_management",
 ]
 
 
