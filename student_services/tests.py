@@ -105,6 +105,8 @@ class StudentServicesTests(TestCase):
         borrowing_request.refresh_from_db()
         self.assertEqual(borrowing_request.status, "Approved")
 
+
+
     def test_librarian_can_reject_request(self):
         borrowing_request = BorrowingRequest.objects.create(
             student=self.student,
@@ -122,7 +124,40 @@ class StudentServicesTests(TestCase):
         )
 
         borrowing_request.refresh_from_db()
+   
         self.assertEqual(borrowing_request.status, "Rejected")
+
+    
+    def test_librarian_cannot_issue_book_without_selecting_copy(self):
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        self.client.force_login(self.librarian)
+
+        response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {}
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("student_services:manage_requests")
+        )
+
+        self.assertFalse(
+            Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).exists()
+        )
+
+        borrowing_request.refresh_from_db()
+        self.assertEqual(borrowing_request.status, "Approved")
 
     def test_processed_request_cannot_be_processed_again(self):
         borrowing_request = BorrowingRequest.objects.create(
