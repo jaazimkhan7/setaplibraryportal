@@ -434,3 +434,189 @@ class StudentServicesTests(TestCase):
 
         self.assertEqual(loan.fine_amount, Decimal("12.50"))
 
+    def test_nfr04_reliability_50_issue_return_cycles(self):
+        self.client.force_login(self.librarian)
+
+        total_operations = 0
+        successful_operations = 0
+
+        for number in range(1, 51):
+            book_copy = BookCopy.objects.create(
+                book=self.book,
+                accession_number=f"NFR04-{number:04d}",
+                is_available=True
+            )
+
+            borrowing_request = BorrowingRequest.objects.create(
+                student=self.student,
+                book=self.book,
+                status="Approved"
+            )
+
+            # Test issue operation
+            issue_response = self.client.post(
+                reverse(
+                    "student_services:issue_book",
+                    args=[borrowing_request.id]
+                ),
+                {"copy_id": book_copy.id}
+            )
+
+            total_operations += 1
+
+            loan = Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).first()
+
+            book_copy.refresh_from_db()
+
+            if (
+                issue_response.status_code == 302
+                and loan is not None
+                and not book_copy.is_available
+            ):
+                successful_operations += 1
+
+            # Test return operation
+            if loan is not None:
+                return_response = self.client.post(
+                    reverse(
+                        "student_services:return_book",
+                        args=[loan.id]
+                    )
+                )
+
+                total_operations += 1
+
+                loan.refresh_from_db()
+                book_copy.refresh_from_db()
+
+                if (
+                    return_response.status_code == 302
+                    and loan.returned_at is not None
+                    and book_copy.is_available
+                ):
+                    successful_operations += 1
+
+        failed_operations = total_operations - successful_operations
+        success_percentage = (
+            successful_operations / total_operations
+        ) * 100
+
+        print("\n--- NFR-04 RELIABILITY TEST RESULTS ---")
+        print(f"Total operations: {total_operations}")
+        print(f"Successful operations: {successful_operations}")
+        print(f"Failed operations: {failed_operations}")
+        print(f"Success percentage: {success_percentage:.2f}%")
+        print("--------------------------------------")
+
+        self.assertEqual(total_operations, 100)
+        self.assertGreaterEqual(success_percentage, 99.0)
+        
+
+    def test_nfr05_data_integrity_issue_return_and_duplicates(self):
+        self.client.force_login(self.librarian)
+
+        # Create an approved borrowing request and available copy
+        borrowing_request = BorrowingRequest.objects.create(
+            student=self.student,
+            book=self.book,
+            status="Approved"
+        )
+
+        book_copy = BookCopy.objects.create(
+            book=self.book,
+            accession_number="NFR05-0001",
+            is_available=True
+        )
+
+        # First issue operation
+        issue_response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        self.assertEqual(issue_response.status_code, 302)
+
+        loan = Loan.objects.get(
+            borrowing_request=borrowing_request
+        )
+
+        book_copy.refresh_from_db()
+
+        # Check issue data integrity
+        self.assertFalse(book_copy.is_available)
+        self.assertEqual(
+            Loan.objects.filter(
+                borrowing_request=borrowing_request
+            ).count(),
+            1
+        )
+
+        # Attempt to issue the same request again
+        duplicate_issue_response = self.client.post(
+            reverse(
+                "student_services:issue_book",
+                args=[borrowing_request.id]
+            ),
+            {"copy_id": book_copy.id}
+        )
+
+        loan_count_after_duplicate = Loan.objects.filter(
+            borrowing_request=borrowing_request
+        ).count()
+
+        book_copy.refresh_from_db()
+
+        self.assertEqual(duplicate_issue_response.status_code, 302)
+        self.assertEqual(loan_count_after_duplicate, 1)
+        self.assertFalse(book_copy.is_available)
+
+        # First return operation
+        return_response = self.client.post(
+            reverse(
+                "student_services:return_book",
+                args=[loan.id]
+            )
+        )
+
+        self.assertEqual(return_response.status_code, 302)
+
+        loan.refresh_from_db()
+        book_copy.refresh_from_db()
+
+        # Check return data integrity
+        self.assertIsNotNone(loan.returned_at)
+        self.assertTrue(book_copy.is_available)
+
+        original_returned_at = loan.returned_at
+        original_fine_amount = loan.fine_amount
+
+        # Attempt to return the same loan again
+        duplicate_return_response = self.client.post(
+            reverse(
+                "student_services:return_book",
+                args=[loan.id]
+            )
+        )
+
+        loan.refresh_from_db()
+        book_copy.refresh_from_db()
+
+        # Confirm duplicate return did not change records
+        self.assertEqual(duplicate_return_response.status_code, 404)
+        self.assertEqual(loan.returned_at, original_returned_at)
+        self.assertEqual(loan.fine_amount, original_fine_amount)
+        self.assertTrue(book_copy.is_available)
+
+        print("\n--- NFR-05 DATA INTEGRITY TEST ---")
+        print("Issue creates one loan: PASSED")
+        print("Book availability after issue: PASSED")
+        print("Duplicate issue protection: PASSED")
+        print("Book availability after return: PASSED")
+        print("Duplicate return protection: PASSED")
+        print("---------------------------------")
+   
