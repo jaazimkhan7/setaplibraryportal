@@ -36,7 +36,10 @@ def home(request):
         {
             "is_admin": has_role(
                 request.user, ADMINISTRATOR
-            )
+            ),
+            "is_librarian": has_role(
+                request.user, LIBRARIAN
+            ),
         },
     )
 

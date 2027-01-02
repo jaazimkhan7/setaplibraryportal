@@ -1,0 +1,25 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Book Purchase Requisition</h1>
+
+<p>Complete the form to request the purchase of a book.</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Submit Requisition</button>
+
+</form>
+
+<p>
+    <a href="{% url 'library_management:my_requisitions' %}">
+        View My Requisitions
+    </a>
+</p>
+
+{% endblock %}

@@ -11,4 +11,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("catalogue/", include("catalogue.urls")),
+    path("student-services/", include("student_services.urls")),
+    path("library-management/", include("library_management.urls")),
 ]

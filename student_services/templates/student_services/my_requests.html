@@ -1,0 +1,43 @@
+
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>My Borrowing Requests</h1>
+
+{% if requests %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Request Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in requests %}
+                    <tr>
+                        <td>{{ item.book.title }}</td>
+                        <td>{{ item.requested_at|date:"d M Y" }}</td>
+                        <td>
+                            <span class="status">{{ item.status }}</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p>You have not submitted any borrowing requests yet.</p>
+{% endif %}
+
+<p>
+    <a href="{% url 'student_services:submit_request' %}"
+       class="button">
+        Submit Another Request
+    </a>
+</p>
+
+{% endblock %}

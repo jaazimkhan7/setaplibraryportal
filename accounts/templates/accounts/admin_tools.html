@@ -26,6 +26,43 @@
 
     </a>
 
+    <a class="tool-card"
+       href="{% url 'library_management:manage_requisitions' %}">
+
+        <h2>Purchase Requisitions</h2>
+
+        <p>Review, approve and reject book purchase requests.</p>
+
+    </a>
+
+    <a class="tool-card"
+       href="{% url 'library_management:monthly_report' %}">
+
+        <h2>Monthly Circulation Report</h2>
+
+        <p>View monthly book issue and return records.</p>
+
+    </a>
+
+    <a class="tool-card"
+       href="{% url 'library_management:dashboard' %}">
+
+        <h2>Library Dashboard</h2>
+
+        <p>View library statistics and recent activities.</p>
+
+    </a>
+
+
+    <a class="tool-card"
+       href="{% url 'library_management:department_report' %}">
+
+        <h2>Department-wise Report</h2>
+
+        <p>View departmental book and inventory statistics.</p>
+
+    </a>
+
 </div>
 
 <a href="{% url 'accounts:home' %}">

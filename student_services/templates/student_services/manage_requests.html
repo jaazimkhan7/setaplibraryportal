@@ -1,0 +1,148 @@
+
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Manage Student Borrowing Requests</h1>
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="status active">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+<!-- Borrowing Requests Section -->
+
+{% if requests %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Book</th>
+                    <th>Request Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in requests %}
+                    <tr>
+                        <td>{{ item.student.username }}</td>
+                        <td>{{ item.book.title }}</td>
+                        <td>{{ item.requested_at|date:"d M Y" }}</td>
+                        <td>
+                            <span class="status">{{ item.status }}</span>
+                        </td>
+                        <td>
+                            {% if item.status == "Pending" %}
+                                <form method="POST"
+                                      action="{% url 'student_services:process_request' item.id %}">
+                                    {% csrf_token %}
+
+                                    <button type="submit" name="action" value="approve">
+                                        Approve
+                                    </button>
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="reject"
+                                            class="button-secondary">
+                                        Reject
+                                    </button>
+                                </form>
+
+                            {% elif item.status == "Approved" %}
+                                {% if item.available_copies %}
+                                    <form method="POST"
+                                          action="{% url 'student_services:issue_book' item.id %}">
+                                        {% csrf_token %}
+
+                                        <select name="copy_id" required>
+                                            <option value="">Select available copy</option>
+
+                                            {% for copy in item.available_copies %}
+                                                <option value="{{ copy.id }}">
+                                                    {{ copy.accession_number }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+
+                                        <button type="submit">Issue Book</button>
+                                    </form>
+                                {% else %}
+                                    No available copies
+                                {% endif %}
+
+                            {% else %}
+                                Processed
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p>No borrowing requests have been submitted yet.</p>
+{% endif %}
+
+
+<!-- Currently Issued Books Section -->
+
+<hr>
+
+<h1>Currently Issued Books</h1>
+
+{% if active_loans %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Book</th>
+                    <th>Accession Number</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for loan in active_loans %}
+                    <tr>
+                        <td>{{ loan.student.username }}</td>
+                        <td>{{ loan.book.title }}</td>
+
+                        <td>
+                            {% if loan.copy %}
+                                {{ loan.copy.accession_number }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>{{ loan.issued_at|date:"d M Y" }}</td>
+                        <td>{{ loan.due_date|date:"d M Y" }}</td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{% url 'student_services:return_book' loan.id %}">
+                                {% csrf_token %}
+
+                                <button type="submit">
+                                    Return Book
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <p>No books are currently issued.</p>
+{% endif %}
+
+{% endblock %}

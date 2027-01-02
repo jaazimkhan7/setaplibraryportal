@@ -214,13 +214,16 @@
 <main>
     <h1>Library Catalogue</h1>
 
-    <form method="get" class="search-box">
-        <input type="text"
+<form method="get" class="search-box">
+    <input type="text"
+          
                name="q"
-               placeholder="Search by title, author or ISBN"
-               value="{{ query }}">
+           placeholder="Search by title, author or ISBN"
+           value="{{ query }}">
 
-        <select name="category">
+    <p>
+        <label for="category">Filter by Category</label>
+        <select name="category" id="category">
             <option value="">All Categories</option>
 
             {% for cat in categories %}
@@ -230,12 +233,21 @@
                 </option>
             {% endfor %}
         </select>
+    </p>
 
         <button type="submit">Search</button>
     </form>
+    <button type="submit">Search</button>
+    <a href="{% url 'catalogue:book_list' %}" class="button button-secondary">
+        Clear Search
+    </a>
+</form>
 
-    <h2>Available Books</h2>
+<hr>
 
+<h2>Available Books</h2>
+
+<div class="tool-grid">
     {% for book in books %}
         <div class="book-card">
             <h3>{{ book.title }}</h3>
@@ -252,7 +264,41 @@
             {% if book.cover_image %}
                 <img src="{{ book.cover_image }}"
                      alt="{{ book.title }} cover"
-                     class="book-cover">
+                     class="book-cover" width="120">
+            {% endif %}
+
+            <h2>{{ book.title }}</h2>
+
+            <p><strong>Author:</strong> {{ book.author }}</p>
+            <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+            <p><strong>Category:</strong> {{ book.category }}</p>
+            <p><strong>Publisher:</strong> {{ book.publisher }}</p>
+            <p><strong>Publication year:</strong> {{ book.publication_year }}</p>
+            <p>{{ book.description }}</p>
+
+            {% if user.is_authenticated and user.groups.all.0.name == "Student" %}
+                <form method="post"
+                      action="{% url 'student_services:toggle_favourite' book.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Add to Favourites ❤️</button>
+                </form>
+            {% endif %}
+
+            <h2>{{ book.title }}</h2>
+
+            <p><strong>Author:</strong> {{ book.author }}</p>
+            <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+            <p><strong>Category:</strong> {{ book.category }}</p>
+            <p><strong>Publisher:</strong> {{ book.publisher }}</p>
+            <p><strong>Publication year:</strong> {{ book.publication_year }}</p>
+            <p>{{ book.description }}</p>
+
+            {% if user.is_authenticated and user.groups.all.0.name == "Student" %}
+                <form method="post"
+                      action="{% url 'student_services:toggle_favourite' book.id %}">
+                    {% csrf_token %}
+                    <button type="submit">Add to Favourites ❤️</button>
+                </form>
             {% endif %}
 
             {% if book.ebook_file %}
@@ -267,27 +313,22 @@
             {% endif %}
 
             <div class="copies">
-                <h4>Physical Copies</h4>
+                <h3>Physical Copies</h3>
 
-                {% for copy in book.copies.all %}
-                    <div class="copy-item">
-                        <strong>Accession:</strong>
-                        {{ copy.accession_number }} |
+            {% for copy in book.copies.all %}
+                <p>
+                    Accession: {{ copy.accession_number }} |
+                    {% if copy.is_available %}
+                        <span class="status active">Available</span>
+                    {% else %}
+                        <span class="status inactive">Unavailable</span>
+                    {% endif %}
+                    | Location: {{ copy.location }}
+                </p>
+            {% empty %}
+                <p>No physical copies registered.</p>
+            {% endfor %}
 
-                        {% if copy.is_available %}
-                            <span class="available">Available</span>
-                        {% else %}
-                            <span class="unavailable">
-                                Checked out / Unavailable
-                            </span>
-                        {% endif %}
-
-                        | <strong>Location:</strong> {{ copy.location }}
-                    </div>
-                {% empty %}
-                    <p>No physical copies registered.</p>
-                {% endfor %}
-            </div>
         </div>
     {% empty %}
         <p>No books found.</p>
@@ -298,5 +339,6 @@
     IVY Academic Network | Library Portal
 </footer>
 
-</body>
-</html>
+</div>
+
+{% endblock %}

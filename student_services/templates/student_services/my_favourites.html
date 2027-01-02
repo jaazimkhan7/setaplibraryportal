@@ -1,0 +1,33 @@
+
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>My Favourite Books</h1>
+
+{% for favourite in favourites %}
+    <div class="tool-card">
+        <h2>{{ favourite.book.title }}</h2>
+
+        <p>Author: {{ favourite.book.author }}</p>
+        <p>ISBN: {{ favourite.book.isbn }}</p>
+
+        <form method="post"
+              action="{% url 'student_services:toggle_favourite' favourite.book.id %}">
+            {% csrf_token %}
+            <button type="submit" class="button-secondary">
+                Remove from Favourites
+            </button>
+        </form>
+    </div>
+{% empty %}
+    <p>You haven't added any favourite books yet.</p>
+{% endfor %}
+
+<p>
+    <a href="{% url 'catalogue:book_list' %}" class="button">
+        Back to Catalogue
+    </a>
+</p>
+
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Review Purchase Requisition</h1>
+
+<p><strong>Book Title:</strong> {{ requisition.title }}</p>
+
+<p><strong>Author:</strong> {{ requisition.author }}</p>
+
+<p><strong>ISBN:</strong> {{ requisition.isbn|default:"-" }}</p>
+
+<p><strong>Department:</strong> {{ requisition.department }}</p>
+
+<p><strong>Quantity:</strong> {{ requisition.quantity }}</p>
+
+<p><strong>Justification:</strong> {{ requisition.justification }}</p>
+
+<p><strong>Requested By:</strong> {{ requisition.requested_by.username }}</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Submit Decision</button>
+
+</form>
+
+<p>
+    <a href="{% url 'library_management:manage_requisitions' %}">
+        Back to Requisitions
+    </a>
+</p>
+
+{% endblock %}

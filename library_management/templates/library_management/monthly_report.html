@@ -1,0 +1,109 @@
+{% extends "accounts/base.html" %}
+
+{% block content %}
+
+<h1>Monthly Circulation Report</h1>
+
+<form method="get">
+
+    {{ form.as_p }}
+
+    <button type="submit">Generate Report</button>
+
+</form>
+
+{% if not form.errors %}
+
+<h2>Summary</h2>
+
+<p><strong>Total Books Issued:</strong> {{ issued_count }}</p>
+
+<p><strong>Total Books Returned:</strong> {{ returned_count }}</p>
+
+<h2>Books Issued</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Book Title</th>
+            <th>Student</th>
+            <th>Accession Number</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for loan in issued_loans %}
+
+        <tr>
+            <td>{{ loan.book.title }}</td>
+            <td>{{ loan.student.username }}</td>
+            <td>{{ loan.copy.accession_number|default:"-" }}</td>
+            <td>{{ loan.issued_at|date:"d M Y" }}</td>
+            <td>{{ loan.due_date|date:"d M Y" }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="5">
+                No books issued during this month.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+<h2>Books Returned</h2>
+
+<table>
+
+    <thead>
+        <tr>
+            <th>Book Title</th>
+            <th>Student</th>
+            <th>Return Date</th>
+            <th>Recorded Fine</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for loan in returned_loans %}
+
+        <tr>
+            <td>{{ loan.book.title }}</td>
+            <td>{{ loan.student.username }}</td>
+            <td>{{ loan.returned_at|date:"d M Y" }}</td>
+            <td>{{ loan.fine_amount }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="4">
+                No books returned during this month.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endif %}
+
+<p>
+    <a href="{% url 'accounts:home' %}">
+        Return to Homepage
+    </a>
+</p>
+
+{% endblock %}
