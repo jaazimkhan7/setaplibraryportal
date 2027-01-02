@@ -3,18 +3,226 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Library Catalogue</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% load static %}
+    <title>IVY Library Catalogue</title>
+
+    <style>
+        :root {
+            --purple: #59008b;
+            --dark-purple: #3d0063;
+            --gold: #f4c542;
+            --light-purple: #faf7ff;
+            --text: #444;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3f8;
+            color: var(--text);
+        }
+
+        header {
+            background: linear-gradient(110deg, #3d0063, #59008b);
+            border-bottom: 5px solid var(--gold);
+            padding: 18px 35px;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .logo {
+            width: 210px;
+            max-height: 85px;
+            object-fit: contain;
+            background: white;
+            padding: 7px;
+            border-radius: 7px;
+        }
+
+        .brand-label {
+            color: white;
+            font-size: 21px;
+            font-weight: bold;
+            border-left: 2px solid var(--gold);
+            padding-left: 22px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--purple);
+        }
+
+        h1 {
+            font-size: 34px;
+            border-left: 7px solid var(--gold);
+            padding-left: 15px;
+        }
+
+        h2 { margin-top: 38px; }
+
+        .search-box {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e5dced;
+            border-radius: 12px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 14px rgba(61, 0, 99, .07);
+        }
+
+        input, select {
+            padding: 13px;
+            border: 1px solid #d7c9e2;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        button {
+            background: var(--purple);
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 13px 27px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--dark-purple); }
+
+        .book-card {
+            background: white;
+            border: 1px solid #e7dfed;
+            border-top: 5px solid var(--purple);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 5px 16px rgba(61, 0, 99, .07);
+        }
+
+        .book-card h3 {
+            font-size: 23px;
+            margin-top: 0;
+        }
+
+        .book-details { line-height: 1.8; }
+
+        .book-details strong { color: var(--dark-purple); }
+
+        .book-cover {
+            width: 130px;
+            max-height: 190px;
+            object-fit: contain;
+            margin: 10px 0;
+        }
+
+        .ebook-link {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--dark-purple);
+            padding: 11px 17px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 10px 0;
+        }
+
+        .ebook-link:hover { background: #e4b52f; }
+
+        .copies {
+            background: var(--light-purple);
+            border-left: 4px solid var(--gold);
+            padding: 17px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .copies h4 { margin-top: 0; }
+
+        .copy-item {
+            border-bottom: 1px solid #e7e1ed;
+            padding: 10px 0;
+        }
+
+        .copy-item:last-child { border-bottom: none; }
+
+        .available {
+            color: #26783c;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: #a33b3b;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            background: var(--dark-purple);
+            color: white;
+            padding: 22px;
+            border-top: 4px solid var(--gold);
+            margin-top: 50px;
+        }
+
+        @media (max-width: 700px) {
+            header { padding: 15px; }
+            .header-inner { flex-wrap: wrap; }
+            .logo { width: 150px; }
+            .brand-label { font-size: 16px; }
+            main { padding: 15px; }
+            .search-box { flex-direction: column; }
+            input, select { width: 100%; }
+        }
+    </style>
 </head>
+
 <body>
+
+<header>
+    <div class="header-inner">
+        <a href="{% url 'accounts:home' %}">
+            <img src="{% static 'accounts/ivy-logo.png' %}"
+                 alt="IVY Academic Network"
+                 class="logo">
+        </a>
+
+        <div class="brand-label">Library Portal</div>
+    </div>
+</header>
+
+<main>
     <h1>Library Catalogue</h1>
 
-    <form method="get">
-        <input type="text" name="q"
+    <form method="get" class="search-box">
+        <input type="text"
+               name="q"
                placeholder="Search by title, author or ISBN"
                value="{{ query }}">
 
         <select name="category">
             <option value="">All Categories</option>
+
             {% for cat in categories %}
                 <option value="{{ cat }}"
                     {% if selected_category == cat %}selected{% endif %}>
@@ -26,53 +234,69 @@
         <button type="submit">Search</button>
     </form>
 
-    <hr>
-
     <h2>Available Books</h2>
 
     {% for book in books %}
-        <div>
+        <div class="book-card">
             <h3>{{ book.title }}</h3>
-            <p>Author: {{ book.author }}</p>
-            <p>ISBN: {{ book.isbn }}</p>
-            <p>Category: {{ book.category }}</p>
-            <p>Publisher: {{ book.publisher }}</p>
-            <p>Publication year: {{ book.publication_year }}</p>
-            <p>{{ book.description }}</p>
+
+            <div class="book-details">
+                <p><strong>Author:</strong> {{ book.author }}</p>
+                <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+                <p><strong>Category:</strong> {{ book.category }}</p>
+                <p><strong>Publisher:</strong> {{ book.publisher }}</p>
+                <p><strong>Publication year:</strong> {{ book.publication_year }}</p>
+                <p>{{ book.description }}</p>
+            </div>
 
             {% if book.cover_image %}
                 <img src="{{ book.cover_image }}"
                      alt="{{ book.title }} cover"
-                     width="120">
+                     class="book-cover">
             {% endif %}
 
             {% if book.ebook_file %}
                 <p>
-                    <a href="{{ book.ebook_file.url }}" target="_blank">
+                    <a href="{{ book.ebook_file.url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="ebook-link">
                         Read / Download E-book PDF
                     </a>
                 </p>
             {% endif %}
 
-            <h4>Physical Copies</h4>
+            <div class="copies">
+                <h4>Physical Copies</h4>
 
-            {% for copy in book.copies.all %}
-                <p>
-                    Accession: {{ copy.accession_number }} |
-                    {% if copy.is_available %}
-                        Available
-                    {% else %}
-                        Checked out / Unavailable
-                    {% endif %}
-                    | Location: {{ copy.location }}
-                </p>
-            {% empty %}
-                <p>No physical copies registered.</p>
-            {% endfor %}
+                {% for copy in book.copies.all %}
+                    <div class="copy-item">
+                        <strong>Accession:</strong>
+                        {{ copy.accession_number }} |
+
+                        {% if copy.is_available %}
+                            <span class="available">Available</span>
+                        {% else %}
+                            <span class="unavailable">
+                                Checked out / Unavailable
+                            </span>
+                        {% endif %}
+
+                        | <strong>Location:</strong> {{ copy.location }}
+                    </div>
+                {% empty %}
+                    <p>No physical copies registered.</p>
+                {% endfor %}
+            </div>
         </div>
-        <hr>
     {% empty %}
         <p>No books found.</p>
     {% endfor %}
+</main>
+
+<footer>
+    IVY Academic Network | Library Portal
+</footer>
+
 </body>
 </html>
